@@ -33,4 +33,14 @@
     <string name="history_no_earnings">No earnings logged this week</string>
     <string name="cd_expand">Show expenses</string>
     <string name="cd_collapse">Hide expenses</string>
+    <string name="wallet_listener_label">SaveTrack Google Wallet tracking</string>
+    <string name="wallet_setup_title">Track Google Wallet payments automatically</string>
+    <string name="wallet_setup_body">Allow notification access so SaveTrack can add an expense each time you tap to pay with Google Wallet. It only reads Google Wallet notifications.</string>
+    <string name="wallet_setup_button">Turn on in Settings</string>
+    <string name="needs_reason_title">Needs a reason</string>
+    <string name="needs_reason_empty">All caught up. Every Google Wallet payment has a reason.</string>
+    <string name="needs_reason_one">1 expense needs a reason</string>
+    <string name="needs_reason_many">%1$d expenses need a reason</string>
+    <string name="label_reason">What was it for?</string>
+    <string name="btn_save_reason">Save reason</string>
 </resources>

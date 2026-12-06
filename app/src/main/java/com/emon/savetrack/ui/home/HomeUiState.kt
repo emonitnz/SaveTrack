@@ -8,7 +8,8 @@ import java.util.Locale
  * Stores the total savings amount formatted in NZD.
  */
 data class HomeUiState(
-    val totalSavings: Double = 1250.00
+    val totalSavings: Double = 0.0,
+    val needsReasonCount: Int = 0
 ) {
     /**
      * Formats the total savings as NZD currency (e.g., "$1,250.00").

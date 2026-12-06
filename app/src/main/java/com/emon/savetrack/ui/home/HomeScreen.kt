@@ -1,6 +1,20 @@
 package com.emon.savetrack.ui.home
 
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,17 +59,34 @@ import com.emon.savetrack.ui.theme.SaveTrackTheme
 fun HomeScreen(
     onNavigateToAddWeek: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onNavigateToNeedsReason: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     // Collect the UI state with lifecycle awareness
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Re-checked every time the user comes back from Settings
+    var walletTrackingOn by remember { mutableStateOf(isNotificationAccessOn(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        walletTrackingOn = isNotificationAccessOn(context)
+    }
 
     HomeScreenContent(
         uiState = uiState,
+        walletTrackingOn = walletTrackingOn,
         onNavigateToAddWeek = onNavigateToAddWeek,
-        onNavigateToHistory = onNavigateToHistory
+        onNavigateToHistory = onNavigateToHistory,
+        onNavigateToNeedsReason = onNavigateToNeedsReason,
+        onTurnOnWalletTracking = {
+            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
     )
 }
+
+/** True when the user has given SaveTrack notification access in Settings. */
+private fun isNotificationAccessOn(context: Context): Boolean =
+    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
 /**
  * Stateless Home screen UI layout.
@@ -67,7 +98,10 @@ fun HomeScreenContent(
     uiState: HomeUiState,
     onNavigateToAddWeek: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    walletTrackingOn: Boolean = true,
+    onNavigateToNeedsReason: () -> Unit = {},
+    onTurnOnWalletTracking: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -153,6 +187,62 @@ fun HomeScreenContent(
                     Text(text = stringResource(R.string.btn_weekly_history))
                 }
             }
+
+            // Reminder: Google Wallet expenses waiting for a reason
+            if (uiState.needsReasonCount > 0) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNavigateToNeedsReason() },
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(imageVector = Icons.Default.EditNote, contentDescription = null)
+                        Spacer(modifier = Modifier.size(12.dp))
+                        Text(
+                            text = if (uiState.needsReasonCount == 1)
+                                stringResource(R.string.needs_reason_one)
+                            else
+                                stringResource(R.string.needs_reason_many, uiState.needsReasonCount),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            // One-time setup: ask the user to allow notification access
+            if (!walletTrackingOn) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(imageVector = Icons.Default.NotificationsActive, contentDescription = null)
+                            Spacer(modifier = Modifier.size(12.dp))
+                            Text(
+                                text = stringResource(R.string.wallet_setup_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.wallet_setup_body),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        TextButton(onClick = onTurnOnWalletTracking) {
+                            Text(stringResource(R.string.wallet_setup_button))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -163,7 +253,8 @@ fun HomeScreenContent(
 fun HomeScreenPreviewLight() {
     SaveTrackTheme(darkTheme = false) {
         HomeScreenContent(
-            uiState = HomeUiState(totalSavings = 1250.00),
+            uiState = HomeUiState(totalSavings = 1250.00, needsReasonCount = 2),
+            walletTrackingOn = false,
             onNavigateToAddWeek = {},
             onNavigateToHistory = {}
         )
@@ -176,7 +267,8 @@ fun HomeScreenPreviewLight() {
 fun HomeScreenPreviewDark() {
     SaveTrackTheme(darkTheme = true) {
         HomeScreenContent(
-            uiState = HomeUiState(totalSavings = 1250.00),
+            uiState = HomeUiState(totalSavings = 1250.00, needsReasonCount = 2),
+            walletTrackingOn = false,
             onNavigateToAddWeek = {},
             onNavigateToHistory = {}
         )

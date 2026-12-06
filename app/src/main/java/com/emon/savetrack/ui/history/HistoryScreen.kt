@@ -229,7 +229,8 @@ private fun WeekCard(week: WeekSummary) {
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = tx.itemName,
+                                        text = if (tx.reason.isNullOrBlank()) tx.itemName
+                                        else "${tx.itemName} · ${tx.reason}",
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                     Text(

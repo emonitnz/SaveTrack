@@ -17,6 +17,8 @@ import com.emon.savetrack.ui.history.HistoryScreen
 import com.emon.savetrack.ui.history.HistoryViewModel
 import com.emon.savetrack.ui.home.HomeScreen
 import com.emon.savetrack.ui.home.HomeViewModel
+import com.emon.savetrack.ui.needsreason.NeedsReasonScreen
+import com.emon.savetrack.ui.needsreason.NeedsReasonViewModel
 
 /**
  * Defines navigation routes for the SaveTrack app.
@@ -25,6 +27,7 @@ sealed class Screen(val route: String) {
     object Home : Screen("home")
     object AddWeek : Screen("add_week")
     object History : Screen("history")
+    object NeedsReason : Screen("needs_reason")
 }
 
 /**
@@ -51,6 +54,7 @@ fun AppNavHost(
             HomeScreen(
                 onNavigateToAddWeek = { navController.navigate(Screen.AddWeek.route) },
                 onNavigateToHistory = { navController.navigate(Screen.History.route) },
+                onNavigateToNeedsReason = { navController.navigate(Screen.NeedsReason.route) },
                 viewModel = homeViewModel
             )
         }
@@ -70,6 +74,15 @@ fun AppNavHost(
             HistoryScreen(
                 onNavigateBack = { navController.popBackStack() },
                 viewModel = historyViewModel
+            )
+        }
+
+        // Route 4: Expenses from Google Wallet that need a reason
+        composable(Screen.NeedsReason.route) {
+            val needsReasonViewModel: NeedsReasonViewModel = viewModel(factory = factory)
+            NeedsReasonScreen(
+                onNavigateBack = { navController.popBackStack() },
+                viewModel = needsReasonViewModel
             )
         }
     }

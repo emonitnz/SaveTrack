@@ -23,7 +23,10 @@ class HomeViewModel(repository: TransactionRepository) : ViewModel() {
             val totalExpenses = transactions
                 .filter { it.type == TransactionType.EXPENSE }
                 .sumOf { it.amount }
-            HomeUiState(totalSavings = totalIncome - totalExpenses)
+            HomeUiState(
+                totalSavings = totalIncome - totalExpenses,
+                needsReasonCount = transactions.count { it.needsReason }
+            )
         }
         .stateIn(
             scope = viewModelScope,
