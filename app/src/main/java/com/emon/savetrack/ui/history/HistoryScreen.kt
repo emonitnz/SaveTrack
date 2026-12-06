@@ -32,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -56,6 +55,7 @@ import com.emon.savetrack.R
 import com.emon.savetrack.data.local.Transaction
 import com.emon.savetrack.data.local.TransactionType
 import com.emon.savetrack.ui.theme.SaveTrackTheme
+import com.emon.savetrack.ui.theme.SpendBar
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -254,14 +254,7 @@ private fun WeekCard(week: WeekSummary) {
                     ),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                LinearProgressIndicator(
-                    progress = { (week.spentPercent / 100).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = if (week.spent > week.earned) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.primary
-                )
+                SpendBar(week.spentPercent)
             } else {
                 Text(
                     text = stringResource(R.string.history_no_earnings),

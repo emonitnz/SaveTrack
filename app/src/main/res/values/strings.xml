@@ -45,4 +45,14 @@
     <string name="btn_save_reason">Save reason</string>
     <string name="cd_export_csv">Export to CSV</string>
     <string name="cd_import_csv">Import from CSV</string>
+    <string name="home_tagline">Keep it growing!</string>
+    <string name="btn_summary">All Weeks Summary</string>
+    <string name="summary_title">Summary</string>
+    <string name="summary_empty">No data yet. Add your first week to see your chart.</string>
+    <string name="summary_all_weeks">All %1$d weeks</string>
+    <string name="summary_saved_label">Total saved</string>
+    <string name="summary_spent_share">Spent</string>
+    <string name="summary_chart_title">Earned vs spent each week</string>
+    <string name="summary_best_week">Best week</string>
+    <string name="summary_biggest_week">Biggest spending week</string>
 </resources>

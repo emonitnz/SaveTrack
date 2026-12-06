@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -48,6 +47,11 @@ import com.emon.savetrack.R
 import com.emon.savetrack.data.local.Transaction
 import com.emon.savetrack.data.local.TransactionType
 import com.emon.savetrack.ui.theme.SaveTrackTheme
+import com.emon.savetrack.ui.theme.SavingsGradient
+import com.emon.savetrack.ui.theme.SpendBar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -123,31 +127,29 @@ fun AddWeekScreenContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Total Savings Card at top
+            // 1. Total Savings gradient card at top
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                shape = RoundedCornerShape(24.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(SavingsGradient)
                         .padding(20.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.total_savings_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = uiState.formattedTotalSavings(),
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Color.White
                     )
                 }
             }
@@ -342,11 +344,11 @@ fun AddWeekScreenContent(
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                        LinearProgressIndicator(
-                            progress = { (uiState.savingPercent / 100).toFloat().coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
+                        // Coloured by how much of this week's earnings was spent
+                        SpendBar(
+                            spentPercent = if (uiState.thisWeekEarned > 0)
+                                uiState.thisWeekSpent / uiState.thisWeekEarned * 100 else 0.0,
+                            showLabel = uiState.thisWeekEarned > 0
                         )
                     }
 

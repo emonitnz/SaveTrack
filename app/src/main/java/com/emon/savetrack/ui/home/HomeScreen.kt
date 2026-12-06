@@ -15,6 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.ui.graphics.Color
+import com.emon.savetrack.ui.theme.GradientGold
+import com.emon.savetrack.ui.theme.SavingsGradient
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +66,7 @@ fun HomeScreen(
     onNavigateToAddWeek: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToNeedsReason: () -> Unit,
+    onNavigateToSummary: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     // Collect the UI state with lifecycle awareness
@@ -78,6 +85,7 @@ fun HomeScreen(
         onNavigateToAddWeek = onNavigateToAddWeek,
         onNavigateToHistory = onNavigateToHistory,
         onNavigateToNeedsReason = onNavigateToNeedsReason,
+        onNavigateToSummary = onNavigateToSummary,
         onTurnOnWalletTracking = {
             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -101,6 +109,7 @@ fun HomeScreenContent(
     modifier: Modifier = Modifier,
     walletTrackingOn: Boolean = true,
     onNavigateToNeedsReason: () -> Unit = {},
+    onNavigateToSummary: () -> Unit = {},
     onTurnOnWalletTracking: () -> Unit = {}
 ) {
     Scaffold(
@@ -122,32 +131,36 @@ fun HomeScreenContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Large Card displaying Total Savings formatted in NZD
+            // Big gradient card showing Total Savings in NZD
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                shape = RoundedCornerShape(24.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(SavingsGradient)
                         .padding(24.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
                         text = stringResource(R.string.total_savings_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = uiState.formattedTotalSavings(),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.home_tagline),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = GradientGold
                     )
                 }
             }
@@ -185,6 +198,24 @@ fun HomeScreenContent(
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(text = stringResource(R.string.btn_weekly_history))
+                }
+            }
+
+            // Summary: all weeks in one chart
+            OutlinedButton(
+                onClick = onNavigateToSummary,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.BarChart,
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(text = stringResource(R.string.btn_summary))
                 }
             }
 
