@@ -17,6 +17,9 @@ interface TransactionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(transaction: Transaction)
 
+    @Insert
+    suspend fun insertAll(transactions: List<Transaction>)
+
     @Update
     suspend fun update(transaction: Transaction)
 
@@ -28,6 +31,10 @@ interface TransactionDao {
 
     @Query("SELECT * FROM transactions WHERE date >= :startDate AND date <= :endDate ORDER BY date DESC")
     fun getTransactionsBetween(startDate: Long, endDate: Long): Flow<List<Transaction>>
+
+    /** Every transaction, read once (for CSV export and import). */
+    @Query("SELECT * FROM transactions ORDER BY date ASC")
+    suspend fun getAllOnce(): List<Transaction>
 
     /** Auto-tracked expenses still waiting for the user to add a reason. */
     @Query("SELECT * FROM transactions WHERE needsReason = 1 ORDER BY date DESC")

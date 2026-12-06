@@ -1,6 +1,14 @@
 package com.emon.savetrack.ui.history
 
 import android.content.res.Configuration
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,8 +74,34 @@ fun HistoryScreen(
     viewModel: HistoryViewModel
 ) {
     val weeks by viewModel.weeks.collectAsStateWithLifecycle()
-    HistoryScreenContent(weeks = weeks, onNavigateBack = onNavigateBack)
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val resolver = LocalContext.current.contentResolver
+
+    // Android's own "Save as" screen: the user picks where the CSV goes (Downloads, Drive...)
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri -> if (uri != null) viewModel.exportCsv(uri, resolver) }
+
+    // Android's file picker: the user chooses a SaveTrack CSV backup to load
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) viewModel.importCsv(uri, resolver) }
+
+    HistoryScreenContent(
+        weeks = weeks,
+        onNavigateBack = onNavigateBack,
+        message = message,
+        onMessageShown = viewModel::messageShown,
+        onExport = { exportLauncher.launch(defaultFileName()) },
+        onImport = {
+            importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+        }
+    )
 }
+
+/** e.g. SaveTrack-backup-2026-12-06.csv */
+private fun defaultFileName(): String =
+    "SaveTrack-backup-" + SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date()) + ".csv"
 
 /**
  * Stateless UI: a list of week cards, newest first.
@@ -77,9 +111,22 @@ fun HistoryScreen(
 fun HistoryScreenContent(
     weeks: List<WeekSummary>,
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    onMessageShown: () -> Unit = {},
+    onExport: () -> Unit = {},
+    onImport: () -> Unit = {}
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.history_title)) },
@@ -88,6 +135,20 @@ fun HistoryScreenContent(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back_button)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onImport) {
+                        Icon(
+                            imageVector = Icons.Default.FileUpload,
+                            contentDescription = stringResource(R.string.cd_import_csv)
+                        )
+                    }
+                    IconButton(onClick = onExport, enabled = weeks.isNotEmpty()) {
+                        Icon(
+                            imageVector = Icons.Default.FileDownload,
+                            contentDescription = stringResource(R.string.cd_export_csv)
                         )
                     }
                 },

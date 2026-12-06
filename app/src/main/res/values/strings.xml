@@ -28,7 +28,7 @@
     <string name="label_saved">Saved</string>
     <string name="label_saving_rate">Saving Rate</string>
     <string name="no_expenses_this_week">No expenses logged for this week</string>
-    <string name="history_empty">No history yet. Add your first week!</string>
+    <string name="history_empty">No history yet. Add your first week, or tap the upload icon at the top to restore a CSV backup.</string>
     <string name="history_percent">Spent %1$.1f%% · Saved %2$.1f%%</string>
     <string name="history_no_earnings">No earnings logged this week</string>
     <string name="cd_expand">Show expenses</string>
@@ -43,4 +43,6 @@
     <string name="needs_reason_many">%1$d expenses need a reason</string>
     <string name="label_reason">What was it for?</string>
     <string name="btn_save_reason">Save reason</string>
+    <string name="cd_export_csv">Export to CSV</string>
+    <string name="cd_import_csv">Import from CSV</string>
 </resources>

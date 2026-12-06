@@ -50,4 +50,19 @@ class TransactionRepository(private val transactionDao: TransactionDao) {
         )
         return true
     }
+
+    /** All transactions, for CSV export. */
+    suspend fun getAllOnce(): List<Transaction> = transactionDao.getAllOnce()
+
+    /**
+     * Adds transactions from a CSV backup, skipping any that are already saved
+     * (same type, amount, item and time). Returns how many were added.
+     */
+    suspend fun importTransactions(transactions: List<Transaction>): Int {
+        fun key(t: Transaction) = "${t.type}|${"%.2f".format(t.amount)}|${t.itemName}|${t.date}"
+        val existing = transactionDao.getAllOnce().map { key(it) }.toMutableSet()
+        val toAdd = transactions.filter { existing.add(key(it)) }   // add() is false for duplicates
+        if (toAdd.isNotEmpty()) transactionDao.insertAll(toAdd.map { it.copy(id = 0) })
+        return toAdd.size
+    }
 }
